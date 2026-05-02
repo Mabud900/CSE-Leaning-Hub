@@ -3,20 +3,40 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: CSE Learning Platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: semesters
+    description: Semester and subject structure
+  - name: subjects
+    description: Subject operations
+  - name: topics
+    description: Topic operations
+  - name: resources
+    description: Notes, PDFs, and learning materials
+  - name: questions
+    description: Practice questions
+  - name: bookmarks
+    description: User bookmarks
+  - name: attempts
+    description: Question attempts
+  - name: admin
+    description: Admin and moderation
+  - name: search
+    description: Search and discovery
+  - name: stats
+    description: Platform statistics
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +44,646 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # Semesters
+  /semesters:
+    get:
+      operationId: listSemesters
+      tags: [semesters]
+      summary: List all semesters
+      responses:
+        "200":
+          description: List of semesters
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Semester"
+
+  /semesters/{id}:
+    get:
+      operationId: getSemester
+      tags: [semesters]
+      summary: Get a semester by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Semester found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Semester"
+        "404":
+          description: Not found
+
+  # Subjects
+  /subjects:
+    get:
+      operationId: listSubjects
+      tags: [subjects]
+      summary: List subjects, optionally filter by semester
+      parameters:
+        - name: semesterId
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of subjects
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Subject"
+
+  /subjects/{id}:
+    get:
+      operationId: getSubject
+      tags: [subjects]
+      summary: Get subject by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Subject found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subject"
+        "404":
+          description: Not found
+
+  # Topics
+  /topics:
+    get:
+      operationId: listTopics
+      tags: [topics]
+      summary: List topics, optionally filter by subject
+      parameters:
+        - name: subjectId
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of topics
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Topic"
+
+  /topics/{id}:
+    get:
+      operationId: getTopic
+      tags: [topics]
+      summary: Get topic by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Topic found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Topic"
+        "404":
+          description: Not found
+
+  # Resources
+  /resources:
+    get:
+      operationId: listResources
+      tags: [resources]
+      summary: List resources with optional filters
+      parameters:
+        - name: topicId
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: subjectId
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: semesterId
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: type
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of resources
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Resource"
+
+    post:
+      operationId: createResource
+      tags: [resources]
+      summary: Upload/create a resource
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateResourceBody"
+      responses:
+        "201":
+          description: Resource created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Resource"
+
+  /resources/{id}:
+    get:
+      operationId: getResource
+      tags: [resources]
+      summary: Get resource by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Resource found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Resource"
+        "404":
+          description: Not found
+
+    patch:
+      operationId: updateResource
+      tags: [resources]
+      summary: Update a resource
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateResourceBody"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Resource"
+
+    delete:
+      operationId: deleteResource
+      tags: [resources]
+      summary: Delete a resource
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # Questions
+  /questions:
+    get:
+      operationId: listQuestions
+      tags: [questions]
+      summary: List questions with optional filters
+      parameters:
+        - name: topicId
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: subjectId
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: difficulty
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: type
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of questions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Question"
+
+    post:
+      operationId: createQuestion
+      tags: [questions]
+      summary: Create a question
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateQuestionBody"
+      responses:
+        "201":
+          description: Question created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Question"
+
+  /questions/{id}:
+    get:
+      operationId: getQuestion
+      tags: [questions]
+      summary: Get question by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Question found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Question"
+        "404":
+          description: Not found
+
+    patch:
+      operationId: updateQuestion
+      tags: [questions]
+      summary: Update a question
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateQuestionBody"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Question"
+
+  /questions/{id}/attempt:
+    post:
+      operationId: attemptQuestion
+      tags: [attempts]
+      summary: Submit an answer attempt for a question
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AttemptQuestionBody"
+      responses:
+        "200":
+          description: Attempt result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttemptResult"
+
+  # Bookmarks
+  /bookmarks:
+    get:
+      operationId: listBookmarks
+      tags: [bookmarks]
+      summary: List bookmarks for the current session user
+      responses:
+        "200":
+          description: List of bookmarks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Bookmark"
+
+  /bookmarks/{resourceId}:
+    post:
+      operationId: addBookmark
+      tags: [bookmarks]
+      summary: Bookmark a resource
+      parameters:
+        - name: resourceId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "201":
+          description: Bookmarked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bookmark"
+
+    delete:
+      operationId: removeBookmark
+      tags: [bookmarks]
+      summary: Remove a bookmark
+      parameters:
+        - name: resourceId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Removed
+
+  # Admin
+  /admin/pending-resources:
+    get:
+      operationId: listPendingResources
+      tags: [admin]
+      summary: List resources pending moderation
+      responses:
+        "200":
+          description: Pending resources
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Resource"
+
+  /admin/pending-questions:
+    get:
+      operationId: listPendingQuestions
+      tags: [admin]
+      summary: List questions pending moderation
+      responses:
+        "200":
+          description: Pending questions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Question"
+
+  /admin/resources/{id}/approve:
+    post:
+      operationId: approveResource
+      tags: [admin]
+      summary: Approve a resource
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Approved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Resource"
+
+  /admin/resources/{id}/reject:
+    post:
+      operationId: rejectResource
+      tags: [admin]
+      summary: Reject a resource
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Resource"
+
+  /admin/questions/{id}/approve:
+    post:
+      operationId: approveQuestion
+      tags: [admin]
+      summary: Approve a question
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Approved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Question"
+
+  /admin/questions/{id}/reject:
+    post:
+      operationId: rejectQuestion
+      tags: [admin]
+      summary: Reject a question
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Question"
+
+  # Search
+  /search:
+    get:
+      operationId: search
+      tags: [search]
+      summary: Search resources and questions
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: type
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: semesterId
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: subjectId
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Search results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SearchResults"
+
+  # Stats (wow endpoints)
+  /stats/overview:
+    get:
+      operationId: getStatsOverview
+      tags: [stats]
+      summary: Get platform-wide stats
+      responses:
+        "200":
+          description: Overview stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatsOverview"
+
+  /stats/popular-resources:
+    get:
+      operationId: getPopularResources
+      tags: [stats]
+      summary: Get most bookmarked/popular resources
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Popular resources
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Resource"
+
+  /stats/recent-resources:
+    get:
+      operationId: getRecentResources
+      tags: [stats]
+      summary: Get recently added approved resources
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Recent resources
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Resource"
+
+  /stats/subject-breakdown:
+    get:
+      operationId: getSubjectBreakdown
+      tags: [stats]
+      summary: Resource count grouped by subject
+      responses:
+        "200":
+          description: Subject breakdown
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SubjectBreakdown"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +694,379 @@ components:
       required:
         - status
 
+    Semester:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        branch:
+          type: string
+        orderIndex:
+          type: integer
+        subjectCount:
+          type: integer
+      required:
+        - id
+        - name
+        - branch
+        - orderIndex
+        - subjectCount
+
+    Subject:
+      type: object
+      properties:
+        id:
+          type: integer
+        semesterId:
+          type: integer
+        semesterName:
+          type: ["string", "null"]
+        name:
+          type: string
+        code:
+          type: string
+        description:
+          type: ["string", "null"]
+        topicCount:
+          type: integer
+        resourceCount:
+          type: integer
+      required:
+        - id
+        - semesterId
+        - semesterName
+        - name
+        - code
+        - description
+        - topicCount
+        - resourceCount
+
+    Topic:
+      type: object
+      properties:
+        id:
+          type: integer
+        subjectId:
+          type: integer
+        subjectName:
+          type: ["string", "null"]
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        orderIndex:
+          type: integer
+        resourceCount:
+          type: integer
+        questionCount:
+          type: integer
+      required:
+        - id
+        - subjectId
+        - subjectName
+        - name
+        - description
+        - orderIndex
+        - resourceCount
+        - questionCount
+
+    Resource:
+      type: object
+      properties:
+        id:
+          type: integer
+        topicId:
+          type: ["integer", "null"]
+        topicName:
+          type: ["string", "null"]
+        subjectId:
+          type: ["integer", "null"]
+        subjectName:
+          type: ["string", "null"]
+        semesterId:
+          type: ["integer", "null"]
+        semesterName:
+          type: ["string", "null"]
+        uploaderName:
+          type: ["string", "null"]
+        title:
+          type: string
+        type:
+          type: string
+        fileUrl:
+          type: ["string", "null"]
+        description:
+          type: ["string", "null"]
+        tags:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+        bookmarkCount:
+          type: integer
+        createdAt:
+          type: string
+      required:
+        - id
+        - topicId
+        - topicName
+        - subjectId
+        - subjectName
+        - semesterId
+        - semesterName
+        - uploaderName
+        - title
+        - type
+        - fileUrl
+        - description
+        - tags
+        - status
+        - bookmarkCount
+        - createdAt
+
+    CreateResourceBody:
+      type: object
+      properties:
+        topicId:
+          type: ["integer", "null"]
+        title:
+          type: string
+        type:
+          type: string
+        fileUrl:
+          type: ["string", "null"]
+        description:
+          type: ["string", "null"]
+        tags:
+          type: array
+          items:
+            type: string
+        uploaderName:
+          type: ["string", "null"]
+      required:
+        - title
+        - type
+
+    UpdateResourceBody:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        tags:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+        fileUrl:
+          type: ["string", "null"]
+
+    Question:
+      type: object
+      properties:
+        id:
+          type: integer
+        topicId:
+          type: ["integer", "null"]
+        topicName:
+          type: ["string", "null"]
+        subjectId:
+          type: ["integer", "null"]
+        subjectName:
+          type: ["string", "null"]
+        uploaderName:
+          type: ["string", "null"]
+        questionText:
+          type: string
+        questionType:
+          type: string
+        difficulty:
+          type: string
+        explanation:
+          type: ["string", "null"]
+        status:
+          type: string
+        options:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuestionOption"
+        createdAt:
+          type: string
+      required:
+        - id
+        - topicId
+        - topicName
+        - subjectId
+        - subjectName
+        - uploaderName
+        - questionText
+        - questionType
+        - difficulty
+        - explanation
+        - status
+        - options
+        - createdAt
+
+    QuestionOption:
+      type: object
+      properties:
+        id:
+          type: integer
+        optionText:
+          type: string
+        isCorrect:
+          type: boolean
+      required:
+        - id
+        - optionText
+        - isCorrect
+
+    CreateQuestionBody:
+      type: object
+      properties:
+        topicId:
+          type: ["integer", "null"]
+        questionText:
+          type: string
+        questionType:
+          type: string
+        difficulty:
+          type: string
+        explanation:
+          type: ["string", "null"]
+        uploaderName:
+          type: ["string", "null"]
+        options:
+          type: array
+          items:
+            $ref: "#/components/schemas/CreateQuestionOptionBody"
+      required:
+        - questionText
+        - questionType
+        - difficulty
+
+    CreateQuestionOptionBody:
+      type: object
+      properties:
+        optionText:
+          type: string
+        isCorrect:
+          type: boolean
+      required:
+        - optionText
+        - isCorrect
+
+    UpdateQuestionBody:
+      type: object
+      properties:
+        questionText:
+          type: string
+        difficulty:
+          type: string
+        explanation:
+          type: ["string", "null"]
+        status:
+          type: string
+
+    AttemptQuestionBody:
+      type: object
+      properties:
+        selectedOptionId:
+          type: ["integer", "null"]
+        selectedAnswer:
+          type: ["string", "null"]
+      required: []
+
+    AttemptResult:
+      type: object
+      properties:
+        isCorrect:
+          type: boolean
+        explanation:
+          type: ["string", "null"]
+        correctOptionId:
+          type: ["integer", "null"]
+      required:
+        - isCorrect
+        - explanation
+        - correctOptionId
+
+    Bookmark:
+      type: object
+      properties:
+        id:
+          type: integer
+        resourceId:
+          type: integer
+        resource:
+          $ref: "#/components/schemas/Resource"
+        createdAt:
+          type: string
+      required:
+        - id
+        - resourceId
+        - resource
+        - createdAt
+
+    SearchResults:
+      type: object
+      properties:
+        resources:
+          type: array
+          items:
+            $ref: "#/components/schemas/Resource"
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Question"
+        total:
+          type: integer
+      required:
+        - resources
+        - questions
+        - total
+
+    StatsOverview:
+      type: object
+      properties:
+        totalResources:
+          type: integer
+        totalQuestions:
+          type: integer
+        totalSubjects:
+          type: integer
+        totalTopics:
+          type: integer
+        pendingReview:
+          type: integer
+        totalBookmarks:
+          type: integer
+      required:
+        - totalResources
+        - totalQuestions
+        - totalSubjects
+        - totalTopics
+        - pendingReview
+        - totalBookmarks
+
+    SubjectBreakdown:
+      type: object
+      properties:
+        subjectId:
+          type: integer
+        subjectName:
+          type: string
+        resourceCount:
+          type: integer
+        questionCount:
+          type: integer
+      required:
+        - subjectId
+        - subjectName
+        - resourceCount
+        - questionCount
